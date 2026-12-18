@@ -1,335 +1,324 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prana Positivity | Cosmic Music & Visualizations</title>
-    <style>
-        /* CSS Reset & Variables */
-        :root {
-            --primary: #8a2be2; 
-            --secondary: #ffd700; 
-            --bg-dark: #0a0a12; 
-            --bg-card: #161625;
-            --text-light: #f0f0f5;
-            --text-muted: #a0a0b5;
-            --gradient: linear-gradient(135deg, #8a2be2, #ff1493, #ffd700);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-        }
-
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-light);
-            line-height: 1.6;
-        }
-
-        /* Navigation */
-        header {
-            background: rgba(10, 10, 18, 0.9);
-            backdrop-filter: blur(10px);
-            padding: 1rem 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        /* Logo & Brand Title Styles */
-        .brand-link {
-            display: flex;
-            align-items: center;
-            text-decoration: none;
-            gap: 15px;
-        }
-
-        .logo {
-            max-height: 50px; 
-            width: auto;
-            transition: transform 0.3s ease;
-        }
-
-        .logo:hover {
-            transform: scale(1.05);
-        }
-
-        .brand-title {
-            font-size: 1.8rem;
-            font-weight: 700;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            letter-spacing: 1px;
-            margin: 0;
-        }
-
-        nav ul {
-            list-style: none;
-            display: flex;
-            gap: 2rem;
-        }
-
-        nav a {
-            color: var(--text-light);
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.3s ease;
-            text-transform: uppercase;
-            font-size: 0.9rem;
-            letter-spacing: 1px;
-        }
-
-        nav a:hover {
-            color: var(--secondary);
-        }
-
-        /* Hero Section */
-        .hero {
-            text-align: center;
-            padding: 8rem 1rem;
-            background: radial-gradient(circle at center, rgba(138, 43, 226, 0.2) 0%, var(--bg-dark) 70%),
-                        url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1920&q=80') center/cover;
-            position: relative;
-        }
-
-        .hero::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(10, 10, 18, 0.7);
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 1;
-        }
-
-        .hero h2 {
-            font-size: 3.5rem;
-            margin-bottom: 1rem;
-            font-weight: 800;
-        }
-
-        .hero p {
-            font-size: 1.2rem;
-            max-width: 700px;
-            margin: 0 auto 2.5rem auto;
-            color: var(--text-muted);
-        }
-
-        .btn {
-            display: inline-block;
-            background: var(--gradient);
-            color: white;
-            padding: 1rem 2.5rem;
-            border-radius: 50px;
-            text-decoration: none;
-            font-size: 1.1rem;
-            font-weight: bold;
-            transition: transform 0.2s, box-shadow 0.2s;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 20px rgba(138, 43, 226, 0.6);
-        }
-
-        /* Video / Visuals Section */
-        .videos {
-            padding: 5rem 5%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .section-title {
-            text-align: center;
-            font-size: 2.2rem;
-            margin-bottom: 3rem;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .video-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-        }
-
-        .video-card {
-            background: var(--bg-card);
-            border-radius: 15px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .video-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.2);
-        }
-
-        .video-thumbnail {
-            width: 100%;
-            height: 200px;
-            object-fit: cover;
-            border-bottom: 2px solid var(--primary);
-        }
-
-        .video-info {
-            padding: 1.5rem;
-        }
-
-        .badge {
-            display: inline-block;
-            background: rgba(255, 215, 0, 0.1);
-            color: var(--secondary);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            margin-bottom: 1rem;
-        }
-
-        .video-title {
-            font-size: 1.2rem;
-            margin-bottom: 0.8rem;
-            color: white;
-        }
-
-        .video-desc {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .video-link {
-            color: var(--secondary);
-            text-decoration: none;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .video-link:hover {
-            text-decoration: underline;
-        }
-
-        /* About Section */
-        .about {
-            background: linear-gradient(to bottom, var(--bg-dark), #11111a);
-            padding: 5rem 5%;
-            text-align: center;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .about-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        
-        .about p {
-            color: var(--text-muted);
-            font-size: 1.1rem;
-            margin-bottom: 1rem;
-        }
-
-        /* Footer */
-        footer {
-            background-color: #050508;
-            color: var(--text-muted);
-            text-align: center;
-            padding: 2rem;
-            font-size: 0.9rem;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+  try {
+    var s = localStorage.getItem("color-scheme");
+    if (s === "light" || s === "dark") {
+      document.querySelector('meta[name="color-scheme"]').content = s;
+    }
+  } catch (e) {}
+  </script>
+  <title>Prana Positivity | Daily Motivation &amp; Meditation</title>
+  <meta name="description" content="A serene daily sanctuary for motivational reflections, mindful affirmations, guided breathing, and an archive of past practices from Prana Positivity.">
+  <link rel="alternate" type="application/rss+xml" title="Prana Positivity Daily Feed" href="feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/main.css">
+  <script defer src="posts/posts-data.js"></script>
+  <script defer src="scripts/app.js"></script>
 </head>
 <body>
+  <a href="#main-heading" class="skip-link visually-hidden">Skip to main content</a>
 
-    <header>
-        <a href="#home" class="brand-link">
-            <!-- New Clean Transparent Logo Reference -->
-            <img src="logo.png" alt="Prana Positivity Outline Logo" class="logo">
-            <!-- Restored Text Title -->
-            <h1 class="brand-title">Prana Positivity</h1>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#today" class="brand">
+        <img src="logo.png" alt="" width="40" height="40" class="brand-logo" fetchpriority="high">
+        <span class="brand-name">Prana Positivity</span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#today">Today</a></li>
+          <li><a href="#breathe">Breathe</a></li>
+          <li><a href="#archive">Archive</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="feed.xml" class="icon-link" aria-label="Subscribe via RSS feed">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 11a9 9 0 0 1 9 9"/>
+            <path d="M4 4a16 16 0 0 1 16 16"/>
+            <circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="icon-link-label">RSS</span>
         </a>
-        <nav>
-            <ul>
-                <li><a href="#home">Home</a></li>
-                <li><a href="#music">Visuals & Music</a></li>
-                <li><a href="#affirmations">Affirmations</a></li>
-            </ul>
+
+        <button type="button" id="theme-toggle" class="theme-toggle">
+          <span class="theme-option theme-option-to-light">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+          <span class="theme-option theme-option-to-dark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="today" class="featured-section">
+      <div class="featured-backdrop" aria-hidden="true"></div>
+      <div class="container featured-container">
+        <p class="eyebrow">
+          <span id="featured-eyebrow">Daily Sanctuary</span>
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <time id="featured-date" datetime=""></time>
+        </p>
+
+        <h1 id="main-heading" class="featured-title" tabindex="-1">Daily Motivation &amp; Meditation</h1>
+
+        <div class="meta-bar" id="featured-meta">
+          <span class="pill" id="featured-category">Reflection</span>
+          <span class="meta-separator" aria-hidden="true">·</span>
+          <span class="meta-duration" id="featured-duration">5 min practice</span>
+        </div>
+
+        <figure class="affirmation-card" id="featured-affirmation-card">
+          <blockquote class="affirmation-quote">
+            <p id="featured-affirmation">Loading today’s reflection…</p>
+          </blockquote>
+          <figcaption class="affirmation-actions">
+            <button type="button" id="featured-copy-btn" class="btn btn-subtle">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copy affirmation</span>
+            </button>
+            <button type="button" id="featured-share-btn" class="btn btn-subtle">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              </svg>
+              <span>Share link</span>
+            </button>
+            <span id="action-status" class="action-status" role="status" aria-live="polite"></span>
+          </figcaption>
+        </figure>
+
+        <article class="reflection-body" id="featured-body">
+          <div class="prose" id="featured-prose"></div>
+
+          <div id="featured-video" class="video-container" hidden></div>
+
+          <aside id="featured-prompt-card" class="prompt-card" hidden>
+            <h2 class="prompt-label">Today’s Reflection Question</h2>
+            <p id="featured-prompt" class="prompt-text"></p>
+          </aside>
+
+          <ul id="featured-tags" class="tag-list"></ul>
+        </article>
+
+        <nav aria-label="Daily entries" class="entry-nav">
+          <button type="button" id="prev-day-btn" class="btn btn-ghost">
+            <span aria-hidden="true">←</span>
+            <span>Older reflection</span>
+          </button>
+          <button type="button" id="latest-day-btn" class="btn btn-link" hidden>Return to latest</button>
+          <button type="button" id="next-day-btn" class="btn btn-ghost">
+            <span>Newer reflection</span>
+            <span aria-hidden="true">→</span>
+          </button>
         </nav>
-    </header>
-
-    <section id="home" class="hero">
-        <div class="hero-content">
-            <h2>Embark on a Cosmic Journey</h2>
-            <p>Immerse yourself in a world of abstract 3D visuals, mesmerizing AI-generated gradient motion graphics, and original music that pulses and shimmers in harmony.</p>
-            <a href="https://youtube.com/@pranapositivity" target="_blank" class="btn">Experience the Channel</a>
-        </div>
+      </div>
     </section>
 
-    <section id="music" class="videos">
-        <h3 class="section-title">Latest Visualizations & Tracks</h3>
-        <div class="video-grid">
-            <!-- Video 1 -->
-            <div class="video-card">
-                <img src="https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=600&q=80" alt="Cosmic Cube Thumbnail" class="video-thumbnail">
-                <div class="video-info">
-                    <span class="badge">Series Feature</span>
-                    <h4 class="video-title">Cosmic Cube Music Visualization</h4>
-                    <p class="video-desc">Transcend into a realm of sound and sight. An immersive experience featuring 17 original tracks, from "Dreamscape" to "Golden Horizon."</p>
-                    <a href="https://youtube.com/@pranapositivity" target="_blank" class="video-link">Watch the Series <span>▶</span></a>
-                </div>
-            </div>
-
-            <!-- Video 2 -->
-            <div class="video-card">
-                <img src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=600&q=80" alt="3D Shapes Thumbnail" class="video-thumbnail">
-                <div class="video-info">
-                    <span class="badge">Motion Graphics</span>
-                    <h4 class="video-title">Mesmerizing 3D Shapes Rotation</h4>
-                    <p class="video-desc">AI-generated gradient motion graphics that create a visually engaging, calming backdrop reacting to the beat and mood.</p>
-                    <a href="https://youtube.com/@pranapositivity" target="_blank" class="video-link">Watch Now <span>▶</span></a>
-                </div>
-            </div>
-
-            <!-- Video 3 -->
-            <div class="video-card">
-                <img src="https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=600&q=80" alt="Starry Sky Thumbnail" class="video-thumbnail">
-                <div class="video-info">
-                    <span class="badge">Shorts</span>
-                    <h4 class="video-title">Daily Affirmations</h4>
-                    <p class="video-desc">Unleash your unlimited potential! Tap into the power of the universe within you with our daily motivation phrases.</p>
-                    <a href="https://youtube.com/@pranapositivity" target="_blank" class="video-link">Get Motivated <span>▶</span></a>
-                </div>
-            </div>
+    <section id="breathe" class="breathe-section">
+      <div class="container breathe-container">
+        <div class="section-header">
+          <p class="eyebrow">Guided Practice</p>
+          <h2 class="section-title">Take a Moment to Breathe</h2>
+          <p class="section-subtitle">Choose a gentle cadence, soften your shoulders, and follow the expanding halo for a few unhurried minutes.</p>
         </div>
+
+        <div class="breathe-controls-top">
+          <div class="control-group" role="group" aria-label="Breathing pattern">
+            <button type="button" class="chip-btn" data-pattern="box" aria-pressed="true">Box 4-4-4-4</button>
+            <button type="button" class="chip-btn" data-pattern="calm" aria-pressed="false">Calm 4-7-8</button>
+            <button type="button" class="chip-btn" data-pattern="coherent" aria-pressed="false">Coherent 5-5</button>
+          </div>
+
+          <div class="control-group" role="group" aria-label="Session duration">
+            <button type="button" class="chip-btn" data-duration="60" aria-pressed="false">1 min</button>
+            <button type="button" class="chip-btn" data-duration="180" aria-pressed="true">3 min</button>
+            <button type="button" class="chip-btn" data-duration="300" aria-pressed="false">5 min</button>
+            <button type="button" class="chip-btn" data-duration="600" aria-pressed="false">10 min</button>
+          </div>
+        </div>
+
+        <div class="breath-stage">
+          <div class="breath-halo" id="breath-halo" aria-hidden="true">
+            <span class="breath-ring breath-ring-outer"></span>
+            <span class="breath-ring breath-ring-mid"></span>
+            <span class="breath-core"></span>
+          </div>
+          <div class="breath-readout">
+            <p class="breath-phase" id="breath-phase">Ready</p>
+            <p class="breath-pattern-hint" id="breath-pattern-hint">Inhale 4s · Hold 4s · Exhale 4s · Rest 4s</p>
+            <p class="breath-timer" id="breath-timer">03:00</p>
+          </div>
+          <span class="visually-hidden" id="breath-live" role="status" aria-live="polite"></span>
+        </div>
+
+        <div class="breathe-controls-bottom">
+          <button type="button" id="breath-toggle-btn" class="btn btn-primary">Begin</button>
+          <button type="button" id="breath-reset-btn" class="btn btn-ghost">Reset</button>
+          <label class="chime-toggle" for="breath-chime">
+            <input type="checkbox" id="breath-chime">
+            <span>Gentle chime</span>
+          </label>
+        </div>
+      </div>
     </section>
 
-    <section id="affirmations" class="about">
-        <div class="about-content">
-            <h3 class="section-title">About Prana Positivity</h3>
-            <p>We explore themes of freedom, love, loss, and self-discovery through a unique blend of sound and image.</p>
-            <p>Let Prana Positivity's original music guide you through moments of introspection, joy, and transformation. Witness the birth of comets and particles as they dance across the screen, inviting you to surrender to the music, let go of your worries, and connect to something greater than ourselves.</p>
+    <section id="archive" class="archive-section">
+      <div class="container archive-container">
+        <div class="section-header">
+          <p class="eyebrow">Past Reflections</p>
+          <h2 class="section-title">Daily Archive</h2>
+          <p class="section-subtitle" id="archive-subtitle">Browse every daily meditation, affirmation, and reflection in one calm library.</p>
         </div>
+
+        <search class="archive-controls">
+          <div class="search-row">
+            <div class="search-field">
+              <label for="archive-search" class="field-label">Search reflections</label>
+              <input type="search" id="archive-search" name="q" placeholder="Search by title, affirmation, or topic…" autocomplete="off">
+            </div>
+
+            <div class="month-field">
+              <label for="archive-month" class="field-label">Month</label>
+              <select id="archive-month" name="month">
+                <option value="">All months</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <div id="category-filters" class="category-filters" role="group" aria-label="Filter by category"></div>
+            <button type="button" id="clear-filters-btn" class="btn btn-link" hidden>Clear filters</button>
+          </div>
+        </search>
+
+        <p id="archive-status" class="archive-status" aria-live="polite"></p>
+
+        <ol id="archive-grid" class="archive-grid"></ol>
+
+        <div id="archive-empty" class="archive-empty" hidden>
+          <p>No reflections match your current search or filters.</p>
+          <button type="button" id="empty-reset-btn" class="btn btn-subtle">Show all reflections</button>
+        </div>
+
+        <div class="archive-pagination">
+          <button type="button" id="load-more-btn" class="btn btn-ghost" hidden>Show earlier reflections</button>
+        </div>
+      </div>
     </section>
 
-    <footer>
-        <p>&copy; 2026 Prana Positivity. Unleash your unlimited potential.</p>
-    </footer>
+    <section id="about" class="about-section">
+      <div class="container about-container">
+        <p class="eyebrow">Our Intention</p>
+        <h2 class="section-title">About Prana Positivity</h2>
+        <p class="about-copy">Prana Positivity is a quiet corner of the web created for moments of pause, breath, and renewal. Here we gather daily words of motivation, grounded meditation practices, and original sound-and-visual journeys exploring freedom, love, stillness, and self-discovery.</p>
+        <p class="about-copy">Every post stays archived so you can revisit the reflections that speak to you whenever you need a steady anchor.</p>
+        <div class="about-links">
+          <a href="https://youtube.com/@pranapositivity" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Visit the YouTube Channel</a>
+          <a href="feed.xml" class="btn btn-ghost">Subscribe via RSS</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="logo.png" alt="" width="30" height="30" class="brand-logo footer-logo" loading="lazy">
+        <div>
+          <p class="footer-title">Prana Positivity</p>
+          <p class="footer-tagline">Breathe deeply. Meet each day with intention.</p>
+        </div>
+      </div>
+      <nav aria-label="Footer" class="footer-nav">
+        <ul>
+          <li><a href="#today">Today</a></li>
+          <li><a href="#breathe">Breathe</a></li>
+          <li><a href="#archive">Archive</a></li>
+          <li><a href="feed.xml">RSS Feed</a></li>
+        </ul>
+      </nav>
+      <p class="footer-copy">&copy; 2026 Prana Positivity. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <dialog id="post-dialog" class="post-dialog" closedby="any" aria-labelledby="dialog-title">
+    <div class="dialog-surface">
+      <div class="dialog-header">
+        <div class="dialog-meta">
+          <time id="dialog-date" datetime=""></time>
+          <span class="pill" id="dialog-category"></span>
+          <span class="meta-duration" id="dialog-duration"></span>
+        </div>
+        <form method="dialog">
+          <button type="submit" value="close" class="icon-close-btn" aria-label="Close reflection" autofocus>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <div class="dialog-body">
+        <h1 id="dialog-title" class="dialog-title"></h1>
+
+        <figure id="dialog-affirmation-card" class="affirmation-card affirmation-card-compact">
+          <blockquote class="affirmation-quote">
+            <p id="dialog-affirmation"></p>
+          </blockquote>
+          <figcaption class="affirmation-actions">
+            <button type="button" id="dialog-copy-btn" class="btn btn-subtle">Copy affirmation</button>
+            <button type="button" id="dialog-share-btn" class="btn btn-subtle">Copy permalink</button>
+            <span id="dialog-action-status" class="action-status" role="status" aria-live="polite"></span>
+          </figcaption>
+        </figure>
+
+        <div id="dialog-prose" class="prose"></div>
+
+        <div id="dialog-video" class="video-container" hidden></div>
+
+        <aside id="dialog-prompt-card" class="prompt-card" hidden>
+          <h2 class="prompt-label">Reflection Question</h2>
+          <p id="dialog-prompt" class="prompt-text"></p>
+        </aside>
+
+        <ul id="dialog-tags" class="tag-list"></ul>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="dialog-prev-btn" class="btn btn-ghost">
+          <span aria-hidden="true">←</span>
+          <span>Older</span>
+        </button>
+        <button type="button" id="dialog-next-btn" class="btn btn-ghost">
+          <span>Newer</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

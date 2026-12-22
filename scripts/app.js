@@ -112,6 +112,26 @@
   /* --------------------------------------------------------------------------
    * Helpers
    * ------------------------------------------------------------------------ */
+  function getCategoryTheme(category) {
+    const key = String(category || '').trim().toLowerCase();
+    switch (key) {
+      case 'motivation':
+        return 'motivation';
+      case 'mindfulness':
+        return 'mindfulness';
+      case 'meditation':
+        return 'meditation';
+      case 'evening':
+        return 'evening';
+      case 'story':
+        return 'story';
+      case 'sound':
+        return 'sound';
+      default:
+        return 'reflection';
+    }
+  }
+
   function stripHtml(html) {
     const temp = document.createElement('div');
     temp.innerHTML = html || '';
@@ -346,9 +366,11 @@
       const li = document.createElement('li');
       li.className = 'experience-item';
 
+      const theme = getCategoryTheme(exp.category);
       const card = document.createElement('article');
       card.className = 'experience-card';
       card.dataset.accent = exp.accent === 'gold' ? 'gold' : 'sage';
+      card.dataset.categoryTheme = theme;
 
       const meta = document.createElement('div');
       meta.className = 'card-meta';
@@ -372,6 +394,7 @@
 
       const pill = document.createElement('span');
       pill.className = 'pill';
+      pill.dataset.categoryTheme = theme;
       pill.textContent = exp.category;
 
       meta.append(dateGroup, pill);
@@ -434,10 +457,13 @@
     const nextBtn = document.getElementById('next-day-btn');
     const latestBtn = document.getElementById('latest-day-btn');
 
+    const theme = getCategoryTheme(post.category);
+    document.getElementById('today').dataset.categoryTheme = theme;
     eyebrow.textContent = clamped === 0 ? 'Latest Reflection' : 'From the Archive';
     dateEl.dateTime = post.date;
     dateEl.textContent = formatCalendarDate(post.date, 'long');
     heading.textContent = post.title;
+    categoryEl.dataset.categoryTheme = theme;
     categoryEl.textContent = post.category;
     durationEl.textContent = post.duration ? `${post.duration} practice` : 'Daily practice';
 
@@ -493,6 +519,9 @@
       btn.type = 'button';
       btn.className = 'chip-btn';
       btn.dataset.category = category;
+      if (category !== 'All') {
+        btn.dataset.categoryTheme = getCategoryTheme(category);
+      }
       btn.setAttribute('aria-pressed', String(category === state.activeCategory));
       btn.textContent = category;
       btn.addEventListener('click', () => {
@@ -593,8 +622,10 @@
       const li = document.createElement('li');
       li.className = 'archive-item';
 
+      const theme = getCategoryTheme(post.category);
       const card = document.createElement('article');
       card.className = 'archive-card';
+      card.dataset.categoryTheme = theme;
 
       const meta = document.createElement('div');
       meta.className = 'card-meta';
@@ -618,6 +649,7 @@
 
       const pill = document.createElement('span');
       pill.className = 'pill';
+      pill.dataset.categoryTheme = theme;
       pill.textContent = post.category;
 
       meta.append(dateGroup, pill);
@@ -697,8 +729,11 @@
     const nextBtn = document.getElementById('dialog-next-btn');
     const bodyEl = document.querySelector('#post-dialog .dialog-body');
 
+    const theme = getCategoryTheme(post.category);
+    document.getElementById('post-dialog').dataset.categoryTheme = theme;
     dateEl.dateTime = post.date;
     dateEl.textContent = formatCalendarDate(post.date, 'long');
+    categoryEl.dataset.categoryTheme = theme;
     categoryEl.textContent = post.category;
     durationEl.textContent = post.duration ? `${post.duration} practice` : '';
     titleEl.textContent = post.title;
@@ -775,25 +810,25 @@
       box: {
         hint: 'Inhale 4s · Hold 4s · Exhale 4s · Rest 4s',
         steps: [
-          { label: 'Inhale gently', duration: 4, scale: 1.28 },
-          { label: 'Hold softly', duration: 4, scale: 1.28 },
-          { label: 'Exhale slowly', duration: 4, scale: 0.92 },
-          { label: 'Rest in stillness', duration: 4, scale: 0.92 },
+          { label: 'Inhale gently', duration: 4, scale: 1.28, phase: 'inhale' },
+          { label: 'Hold softly', duration: 4, scale: 1.28, phase: 'hold' },
+          { label: 'Exhale slowly', duration: 4, scale: 0.92, phase: 'exhale' },
+          { label: 'Rest in stillness', duration: 4, scale: 0.92, phase: 'rest' },
         ],
       },
       calm: {
         hint: 'Inhale 4s · Hold 7s · Exhale 8s',
         steps: [
-          { label: 'Inhale gently', duration: 4, scale: 1.3 },
-          { label: 'Hold softly', duration: 7, scale: 1.3 },
-          { label: 'Exhale slowly', duration: 8, scale: 0.9 },
+          { label: 'Inhale gently', duration: 4, scale: 1.3, phase: 'inhale' },
+          { label: 'Hold softly', duration: 7, scale: 1.3, phase: 'hold' },
+          { label: 'Exhale slowly', duration: 8, scale: 0.9, phase: 'exhale' },
         ],
       },
       coherent: {
         hint: 'Inhale 5s · Exhale 5s',
         steps: [
-          { label: 'Inhale gently', duration: 5, scale: 1.26 },
-          { label: 'Exhale slowly', duration: 5, scale: 0.92 },
+          { label: 'Inhale gently', duration: 5, scale: 1.26, phase: 'inhale' },
+          { label: 'Exhale slowly', duration: 5, scale: 0.92, phase: 'exhale' },
         ],
       },
     };
@@ -853,6 +888,7 @@
     function setHaloStep(step) {
       halo.style.setProperty('--breath-duration', `${step.duration}s`);
       halo.style.setProperty('--breath-scale', String(step.scale));
+      halo.dataset.phase = step.phase || 'idle';
       phaseEl.textContent = step.label;
       liveEl.textContent = step.label;
     }
@@ -866,6 +902,7 @@
       remainingSeconds = sessionSeconds;
       halo.style.setProperty('--breath-duration', '0.8s');
       halo.style.setProperty('--breath-scale', '1');
+      halo.dataset.phase = 'idle';
       phaseEl.textContent = 'Ready';
       hintEl.textContent = PATTERNS[patternKey].hint;
       timerEl.textContent = formatClock(remainingSeconds);
@@ -897,6 +934,7 @@
           running = false;
           halo.style.setProperty('--breath-duration', '1.4s');
           halo.style.setProperty('--breath-scale', '1');
+          halo.dataset.phase = 'idle';
           phaseEl.textContent = 'Session complete';
           liveEl.textContent = 'Breathing session complete. Notice how you feel.';
           toggleBtn.textContent = 'Begin again';
@@ -918,6 +956,7 @@
       window.clearInterval(intervalId);
       intervalId = null;
       running = false;
+      halo.dataset.phase = 'idle';
       toggleBtn.textContent = 'Resume';
       phaseEl.textContent = 'Paused';
       liveEl.textContent = 'Breathing practice paused';

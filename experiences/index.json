@@ -1,0 +1,23 @@
+{
+  "generatedAt": "2026-12-21T23:08:46.919Z",
+  "count": 1,
+  "experiences": [
+    {
+      "slug": "meditation-tonal-generator",
+      "title": "Meditation Tonal Generator",
+      "date": "2026-12-21",
+      "category": "Sound",
+      "duration": "Open-ended",
+      "summary": "Blend warm harmonic drones, Solfeggio frequencies, and gentle binaural beats to create a custom soundscape for stillness.",
+      "tags": [
+        "sound",
+        "meditation",
+        "binaural",
+        "focus"
+      ],
+      "accent": "sage",
+      "href": "experiences/meditation-tonal-generator.html",
+      "sourcePath": "experiences/meditation-tonal-generator.html"
+    }
+  ]
+}

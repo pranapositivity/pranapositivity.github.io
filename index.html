@@ -20,6 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles/main.css">
   <script defer src="posts/posts-data.js"></script>
+  <script defer src="experiences/experiences-data.js"></script>
   <script defer src="scripts/app.js"></script>
 </head>
 <body>
@@ -36,6 +37,7 @@
         <ul>
           <li><a href="#today">Today</a></li>
           <li><a href="#breathe">Breathe</a></li>
+          <li><a href="#experiences">Experiences</a></li>
           <li><a href="#archive">Archive</a></li>
           <li><a href="#about">About</a></li>
         </ul>
@@ -186,6 +188,22 @@
       </div>
     </section>
 
+    <section id="experiences" class="experiences-section">
+      <div class="container">
+        <div class="section-header">
+          <p class="eyebrow">Mindful Lab</p>
+          <h2 class="section-title">Interactive Experiences</h2>
+          <p class="section-subtitle" id="experiences-subtitle">Explore calming soundscapes, meditation tools, and gentle relaxation games created right in the browser.</p>
+        </div>
+
+        <div id="experience-filters" class="experience-filters" role="group" aria-label="Filter experiences by category" hidden></div>
+
+        <ol id="experiences-grid" class="experiences-grid"></ol>
+
+        <p id="experiences-empty" class="archive-empty" hidden>New soundscapes and relaxation experiences are added regularly—check back soon.</p>
+      </div>
+    </section>
+
     <section id="archive" class="archive-section">
       <div class="container archive-container">
         <div class="section-header">
@@ -257,6 +275,7 @@
         <ul>
           <li><a href="#today">Today</a></li>
           <li><a href="#breathe">Breathe</a></li>
+          <li><a href="#experiences">Experiences</a></li>
           <li><a href="#archive">Archive</a></li>
           <li><a href="feed.xml">RSS Feed</a></li>
         </ul>

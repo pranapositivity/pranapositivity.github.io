@@ -7,6 +7,9 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const POSTS_DIR = path.join(ROOT_DIR, 'posts');
 const INDEX_JSON_PATH = path.join(POSTS_DIR, 'index.json');
 const POSTS_DATA_JS_PATH = path.join(POSTS_DIR, 'posts-data.js');
+const EXPERIENCES_DIR = path.join(ROOT_DIR, 'experiences');
+const EXPERIENCES_JSON_PATH = path.join(EXPERIENCES_DIR, 'index.json');
+const EXPERIENCES_DATA_JS_PATH = path.join(EXPERIENCES_DIR, 'experiences-data.js');
 const FEED_XML_PATH = path.join(ROOT_DIR, 'feed.xml');
 
 const SITE_URL = 'https://pranapositivity.com';
@@ -248,25 +251,45 @@ function toRssDate(isoDate) {
   return new Date(Date.UTC(Number(y), Number(m) - 1, Number(d), 12, 0, 0)).toUTCString();
 }
 
-function buildRssXml(posts, generatedAt) {
-  const latestBuild = posts.length > 0 ? toRssDate(posts[0].date) : new Date(generatedAt).toUTCString();
-  const items = posts
-    .map((post) => {
-      const link = `${SITE_URL}/?post=${encodeURIComponent(post.slug)}`;
-      const description = post.affirmation
+function buildRssXml(posts, experiences, generatedAt) {
+  const combined = [
+    ...posts.map((post) => ({
+      date: post.date,
+      slug: post.slug,
+      title: post.title,
+      link: `${SITE_URL}/?post=${encodeURIComponent(post.slug)}`,
+      category: post.category,
+      description: post.affirmation
         ? `“${post.affirmation}” — ${post.excerpt}`
-        : post.excerpt;
-      return [
+        : post.excerpt,
+    })),
+    ...experiences.map((exp) => ({
+      date: exp.date,
+      slug: exp.slug,
+      title: exp.title,
+      link: `${SITE_URL}/${exp.href}`,
+      category: `Experience · ${exp.category}`,
+      description: exp.summary,
+    })),
+  ].sort((a, b) => {
+    if (a.date !== b.date) return b.date.localeCompare(a.date);
+    return b.slug.localeCompare(a.slug);
+  });
+
+  const latestBuild = combined.length > 0 ? toRssDate(combined[0].date) : new Date(generatedAt).toUTCString();
+  const items = combined
+    .map((entry) =>
+      [
         '    <item>',
-        `      <title>${escapeXml(post.title)}</title>`,
-        `      <link>${escapeXml(link)}</link>`,
-        `      <guid isPermaLink="true">${escapeXml(link)}</guid>`,
-        `      <pubDate>${escapeXml(toRssDate(post.date))}</pubDate>`,
-        `      <category>${escapeXml(post.category)}</category>`,
-        `      <description>${escapeXml(description)}</description>`,
+        `      <title>${escapeXml(entry.title)}</title>`,
+        `      <link>${escapeXml(entry.link)}</link>`,
+        `      <guid isPermaLink="true">${escapeXml(entry.link)}</guid>`,
+        `      <pubDate>${escapeXml(toRssDate(entry.date))}</pubDate>`,
+        `      <category>${escapeXml(entry.category)}</category>`,
+        `      <description>${escapeXml(entry.description)}</description>`,
         '    </item>',
-      ].join('\n');
-    })
+      ].join('\n')
+    )
     .join('\n');
 
   return [
@@ -284,6 +307,79 @@ function buildRssXml(posts, generatedAt) {
     '</rss>',
     '',
   ].join('\n');
+}
+
+async function loadExperiences() {
+  let entries;
+  try {
+    entries = await readdir(EXPERIENCES_DIR, { withFileTypes: true });
+  } catch (err) {
+    if (err.code === 'ENOENT') return { exists: false, experiences: [] };
+    throw err;
+  }
+
+  const htmlFiles = entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.html') && !entry.name.startsWith('_'))
+    .map((entry) => entry.name)
+    .sort();
+
+  const experiences = [];
+  for (const filename of htmlFiles) {
+    const filePath = path.join(EXPERIENCES_DIR, filename);
+    const raw = await readFile(filePath, 'utf8');
+    const match = raw.match(
+      /<script\s+type=["']application\/json["']\s+id=["']experience-meta["']\s*>([\s\S]*?)<\/script>/i
+    );
+    if (!match) {
+      throw new Error(
+        `Experience "experiences/${filename}" is missing <script type="application/json" id="experience-meta">.`
+      );
+    }
+
+    let meta;
+    try {
+      meta = JSON.parse(match[1]);
+    } catch (err) {
+      throw new Error(`Experience "experiences/${filename}" has invalid #experience-meta JSON: ${err.message}`);
+    }
+
+    const title = typeof meta.title === 'string' ? meta.title.trim() : '';
+    const date = typeof meta.date === 'string' ? meta.date.trim() : '';
+    const summary = typeof meta.summary === 'string' ? meta.summary.trim() : '';
+
+    if (!title) {
+      throw new Error(`Experience "experiences/${filename}" is missing a non-empty "title" in #experience-meta.`);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      throw new Error(
+        `Experience "experiences/${filename}" is missing a valid YYYY-MM-DD "date" in #experience-meta.`
+      );
+    }
+    if (!summary) {
+      throw new Error(`Experience "experiences/${filename}" is missing a non-empty "summary" in #experience-meta.`);
+    }
+
+    const slug = filename.replace(/\.html$/i, '');
+    experiences.push({
+      slug,
+      title,
+      date,
+      category: typeof meta.category === 'string' && meta.category.trim() ? meta.category.trim() : 'Experience',
+      duration: typeof meta.duration === 'string' && meta.duration.trim() ? meta.duration.trim() : 'Open-ended',
+      summary,
+      tags: Array.isArray(meta.tags) ? meta.tags.map((tag) => String(tag).trim()).filter(Boolean) : [],
+      accent: meta.accent === 'gold' ? 'gold' : 'sage',
+      href: `experiences/${filename}`,
+      sourcePath: `experiences/${filename}`,
+    });
+  }
+
+  experiences.sort((a, b) => {
+    if (a.date !== b.date) return b.date.localeCompare(a.date);
+    return b.slug.localeCompare(a.slug);
+  });
+
+  return { exists: true, experiences };
 }
 
 async function main() {
@@ -338,6 +434,8 @@ async function main() {
     return b.slug.localeCompare(a.slug);
   });
 
+  const { exists: experiencesDirExists, experiences } = await loadExperiences();
+
   const generatedAt = new Date().toISOString();
   const payload = {
     generatedAt,
@@ -347,17 +445,39 @@ async function main() {
 
   const jsonOutput = `${JSON.stringify(payload, null, 2)}\n`;
   const jsOutput = `// Auto-generated by scripts/build-index.mjs — do not edit manually.\nwindow.__PRANA_POSTS__ = ${JSON.stringify(payload, null, 2)};\n`;
-  const rssOutput = buildRssXml(posts, generatedAt);
+  const rssOutput = buildRssXml(posts, experiences, generatedAt);
 
-  await Promise.all([
+  const writes = [
     writeFile(INDEX_JSON_PATH, jsonOutput, 'utf8'),
     writeFile(POSTS_DATA_JS_PATH, jsOutput, 'utf8'),
     writeFile(FEED_XML_PATH, rssOutput, 'utf8'),
-  ]);
+  ];
 
-  console.log(`Built archive index with ${posts.length} post(s):`);
+  if (experiencesDirExists) {
+    const expPayload = {
+      generatedAt,
+      count: experiences.length,
+      experiences,
+    };
+    writes.push(
+      writeFile(EXPERIENCES_JSON_PATH, `${JSON.stringify(expPayload, null, 2)}\n`, 'utf8'),
+      writeFile(
+        EXPERIENCES_DATA_JS_PATH,
+        `// Auto-generated by scripts/build-index.mjs — do not edit manually.\nwindow.__PRANA_EXPERIENCES__ = ${JSON.stringify(expPayload, null, 2)};\n`,
+        'utf8'
+      )
+    );
+  }
+
+  await Promise.all(writes);
+
+  console.log(`Built archive index with ${posts.length} post(s) and ${experiences.length} experience(s):`);
   console.log(`  - posts/index.json`);
   console.log(`  - posts/posts-data.js`);
+  if (experiencesDirExists) {
+    console.log(`  - experiences/index.json`);
+    console.log(`  - experiences/experiences-data.js`);
+  }
   console.log(`  - feed.xml`);
 }
 

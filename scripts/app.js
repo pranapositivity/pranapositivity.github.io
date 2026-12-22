@@ -8,6 +8,8 @@
   const state = {
     posts: [],
     filteredPosts: [],
+    experiences: [],
+    activeExperienceCategory: 'All',
     featuredIndex: 0,
     dialogIndex: -1,
     visibleCount: PAGE_SIZE,
@@ -248,6 +250,157 @@
     }
 
     return [];
+  }
+
+  async function loadExperiences() {
+    if (window.location.protocol !== 'file:') {
+      try {
+        const res = await fetch('experiences/index.json', { cache: 'no-cache' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.experiences)) return data.experiences;
+        }
+      } catch {
+        // Fallback to pre-bundled script payload
+      }
+    }
+
+    if (window.__PRANA_EXPERIENCES__ && Array.isArray(window.__PRANA_EXPERIENCES__.experiences)) {
+      return window.__PRANA_EXPERIENCES__.experiences;
+    }
+
+    return [];
+  }
+
+  /* --------------------------------------------------------------------------
+   * Interactive Experiences Section
+   * ------------------------------------------------------------------------ */
+  function updateExperienceFilterStates() {
+    const buttons = document.querySelectorAll('#experience-filters .chip-btn');
+    for (const btn of buttons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.experienceCategory === state.activeExperienceCategory));
+    }
+  }
+
+  function populateExperienceFilters() {
+    const container = document.getElementById('experience-filters');
+    const subtitle = document.getElementById('experiences-subtitle');
+    if (!container) return;
+
+    if (subtitle && state.experiences.length > 0) {
+      const count = state.experiences.length;
+      subtitle.textContent = `Explore ${count} calming ${count === 1 ? 'experience' : 'experiences'} — soundscapes, meditation tools, and gentle relaxation games.`;
+    }
+
+    const categories = [];
+    for (const exp of state.experiences) {
+      if (exp.category && !categories.includes(exp.category)) {
+        categories.push(exp.category);
+      }
+    }
+
+    container.innerHTML = '';
+    if (categories.length < 2) {
+      container.hidden = true;
+      return;
+    }
+
+    container.hidden = false;
+    for (const category of ['All', ...categories]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chip-btn';
+      btn.dataset.experienceCategory = category;
+      btn.setAttribute('aria-pressed', String(category === state.activeExperienceCategory));
+      btn.textContent = category;
+      btn.addEventListener('click', () => {
+        state.activeExperienceCategory = category;
+        updateExperienceFilterStates();
+        renderExperiences();
+      });
+      container.appendChild(btn);
+    }
+  }
+
+  function renderExperiences() {
+    const grid = document.getElementById('experiences-grid');
+    const emptyState = document.getElementById('experiences-empty');
+    if (!grid || !emptyState) return;
+
+    const visible =
+      state.activeExperienceCategory === 'All'
+        ? state.experiences
+        : state.experiences.filter((exp) => exp.category === state.activeExperienceCategory);
+
+    grid.innerHTML = '';
+    if (visible.length === 0) {
+      grid.hidden = true;
+      emptyState.hidden = false;
+      return;
+    }
+
+    grid.hidden = false;
+    emptyState.hidden = true;
+
+    for (const exp of visible) {
+      const li = document.createElement('li');
+      li.className = 'experience-item';
+
+      const card = document.createElement('article');
+      card.className = 'experience-card';
+      card.dataset.accent = exp.accent === 'gold' ? 'gold' : 'sage';
+
+      const meta = document.createElement('div');
+      meta.className = 'card-meta';
+
+      const dateGroup = document.createElement('div');
+      dateGroup.className = 'card-date-group';
+
+      const time = document.createElement('time');
+      time.dateTime = exp.date;
+      time.textContent = formatCalendarDate(exp.date, 'short');
+      dateGroup.appendChild(time);
+
+      if (exp.duration) {
+        const dot = document.createElement('span');
+        dot.setAttribute('aria-hidden', 'true');
+        dot.textContent = '·';
+        const dur = document.createElement('span');
+        dur.textContent = exp.duration;
+        dateGroup.append(dot, dur);
+      }
+
+      const pill = document.createElement('span');
+      pill.className = 'pill';
+      pill.textContent = exp.category;
+
+      meta.append(dateGroup, pill);
+
+      const title = document.createElement('h3');
+      title.className = 'card-title';
+      title.textContent = exp.title;
+
+      const summary = document.createElement('p');
+      summary.className = 'card-excerpt';
+      summary.textContent = exp.summary;
+
+      const tagsEl = document.createElement('ul');
+      tagsEl.className = 'tag-list';
+      renderTags(tagsEl, exp.tags);
+
+      const footer = document.createElement('div');
+      footer.className = 'card-footer';
+
+      const openLink = document.createElement('a');
+      openLink.href = exp.href;
+      openLink.className = 'card-open-btn';
+      openLink.innerHTML = '<span>Open experience</span><span aria-hidden="true">→</span>';
+
+      footer.appendChild(openLink);
+      card.append(meta, title, summary, tagsEl, footer);
+      li.appendChild(card);
+      grid.appendChild(li);
+    }
   }
 
   /* --------------------------------------------------------------------------
@@ -811,13 +964,16 @@
     initDialogFallback();
     initBreathingGuide();
 
-    const loaded = await loadPosts();
+    const [loaded, loadedExperiences] = await Promise.all([loadPosts(), loadExperiences()]);
     state.posts = loaded.map((post) => ({
       ...post,
       _plainText: stripHtml(post.html),
     }));
+    state.experiences = loadedExperiences;
 
     renderFeatured(0);
+    populateExperienceFilters();
+    renderExperiences();
     populateFilters();
     applyArchiveFilters();
 
